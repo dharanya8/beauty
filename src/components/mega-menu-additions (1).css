@@ -1,0 +1,436 @@
+/* =====================================================
+   DROPDOWN BACKDROP
+   Transparent full-page layer behind the open dropdown.
+   Clicking it closes the dropdown.
+   z-index sits between page content (0) and navbar (1000).
+   ===================================================== */
+.dropdown-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 998;          /* below navbar (1000) but above page */
+  background: transparent;
+  cursor: default;
+}
+
+/* =====================================================
+   CATEGORY NAV — item wrapper
+   ===================================================== */
+.nav-cat-item {
+  position: static;      /* dropdown is fixed, not relative to li */
+}
+
+/* ── Category link ───────────────────────────────────── */
+.nav-cat-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray-light);
+  padding: 0.5rem 0.75rem;
+  position: relative;
+  transition: color 0.25s ease;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+}
+
+/* Gold underline animation */
+.nav-cat-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0.75rem;
+  right: 100%;
+  height: 1px;
+  background: var(--gold);
+  transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nav-cat-link:hover            { color: var(--gold); }
+.nav-cat-link:hover::after     { right: 0.75rem; }
+
+/* Active = category is selected */
+.nav-cat-active                { color: var(--gold); }
+.nav-cat-active::after         { right: 0.75rem; }
+
+/* Expanded = dropdown currently open */
+.nav-cat-expanded              { color: var(--gold); }
+.nav-cat-expanded::after       { right: 0.75rem; background: var(--gold-light); }
+
+/* ── Chevron ─────────────────────────────────────────── */
+.nav-cat-chevron {
+  opacity: 0.55;
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity  0.2s ease;
+  flex-shrink: 0;
+}
+
+.nav-cat-link:hover .nav-cat-chevron { opacity: 1; }
+
+/* Rotated when dropdown is open */
+.nav-cat-chevron--up {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+/* =====================================================
+   MEGA DROPDOWN
+   Full-width strip fixed below the navbar.
+   Only rendered in the DOM when open (conditional render),
+   so the animation always plays on entry.
+   ===================================================== */
+.mega-dropdown {
+  position: fixed;
+  top: 72px;            /* exact navbar height */
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: rgba(10, 10, 10, 0.98);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-top: 1px solid rgba(201, 168, 76, 0.25);
+  border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  z-index: 999;         /* below navbar (1000), above backdrop (998) */
+
+  /* Entry animation — starts here */
+  animation: megaSlideIn 0.28s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes megaSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Inner layout */
+.mega-dropdown-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem;
+  display: flex;
+  gap: 5rem;
+  align-items: flex-start;
+}
+
+/* ── Left column: title + sub-links ─────────────────── */
+.mega-col {
+  flex: 1;
+}
+
+.mega-col-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(201, 168, 76, 0.18);
+}
+
+.mega-links {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 2.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Each subcategory link */
+.mega-link {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-light);
+  padding: 0.45rem 0 0.45rem 0;
+  text-decoration: none;
+  position: relative;
+  transition: color 0.2s ease, padding-left 0.22s ease;
+}
+
+/* Animated left-bar indicator */
+.mega-link::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 1px;
+  background: var(--gold);
+  transition: width 0.22s ease;
+}
+
+.mega-link:hover {
+  color: var(--gold);
+  padding-left: 14px;
+}
+
+.mega-link:hover::before {
+  width: 8px;
+}
+
+/* "All Rings" shortcut */
+.mega-link--all {
+  color: rgba(201, 168, 76, 0.6);
+  font-size: 0.68rem;
+}
+
+.mega-link--all:hover {
+  color: var(--gold);
+}
+
+/* Active subcategory */
+.mega-link--active {
+  color: var(--gold);
+  padding-left: 14px;
+}
+
+.mega-link--active::before {
+  width: 8px;
+}
+
+/* ── Right: decorative accent panel ─────────────────── */
+.mega-accent {
+  flex-shrink: 0;
+  width: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 3rem;
+  border-left: 1px solid rgba(201, 168, 76, 0.12);
+}
+
+.mega-accent-label {
+  font-size: 0.58rem;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.5rem;
+  opacity: 0.65;
+}
+
+.mega-accent-name {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 300;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.18);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.mega-accent-line {
+  width: 28px;
+  height: 1px;
+  background: rgba(201, 168, 76, 0.35);
+  margin: 0.85rem 0;
+}
+
+.mega-accent-tagline {
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.2);
+  line-height: 1.7;
+}
+
+/* =====================================================
+   FILTER BREADCRUMB (in ProductGrid)
+   ===================================================== */
+.filter-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  padding: 0.65rem 1rem;
+  background: rgba(201, 168, 76, 0.05);
+  border-left: 2px solid var(--gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.filter-breadcrumb-label {
+  color: var(--gray);
+  text-transform: uppercase;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+}
+
+.filter-chip {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  background: var(--dark);
+  color: var(--gold);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid rgba(201, 168, 76, 0.3);
+}
+
+.filter-chip--sub {
+  background: rgba(201, 168, 76, 0.1);
+}
+
+.filter-breadcrumb-sep   { color: var(--gray); font-size: 0.85rem; }
+.filter-breadcrumb-count { color: var(--gray); font-size: 0.65rem; margin-left: 0.25rem; }
+
+/* =====================================================
+   PRODUCT GRID — 5-col (default) / 4-col (filtered)
+   ===================================================== */
+.products-grid--5col {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.5rem;
+}
+
+.products-grid--4col {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+}
+
+/* Staggered card entrance */
+.product-card-anim {
+  animation: cardFadeIn 0.42s ease both;
+}
+
+@keyframes cardFadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Empty state */
+.products-empty {
+  text-align: center;
+  padding: 5rem 0;
+  color: var(--gray);
+}
+
+.products-empty-title {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--dark);
+  margin-bottom: 0.5rem;
+}
+
+.products-empty-sub {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+
+/* =====================================================
+   MOBILE NAV — subcategory accordion
+   ===================================================== */
+.mobile-cat-block {
+  border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+}
+
+.mobile-cat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mobile-cat-link {
+  display: block;
+  flex: 1;
+  padding: 1rem 1.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray-light);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.mobile-cat-link:hover,
+.mobile-cat-active { color: var(--gold); }
+
+.mobile-cat-toggle {
+  padding: 1rem 1.5rem;
+  color: var(--gray);
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+
+.mobile-cat-toggle:hover { color: var(--gold); }
+
+.mobile-sub-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 0 0.75rem 2rem;
+  background: rgba(0, 0, 0, 0.25);
+  animation: mobileSubIn 0.22s ease;
+}
+
+@keyframes mobileSubIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.mobile-sub-link {
+  display: block;
+  padding: 0.45rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--gray);
+  text-decoration: none;
+  transition: color 0.2s, padding-left 0.2s;
+}
+
+.mobile-sub-link:hover     { color: var(--gold); padding-left: 1.25rem; }
+.mobile-sub-active         { color: var(--gold); }
+.mobile-sub-link--all      { color: rgba(201, 168, 76, 0.55); }
+
+.mobile-search-wrap        { padding: 0.75rem 1.5rem 0.25rem; }
+
+.mobile-search-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(201, 168, 76, 0.25);
+  color: var(--white);
+  font-size: 0.82rem;
+  font-family: var(--font-body);
+  letter-spacing: 0.05em;
+  padding: 0.6rem 1rem;
+  outline: none;
+}
+
+.mobile-search-input::placeholder { color: var(--gray); }
+.mobile-search-input:focus { border-color: var(--gold); }
+
+/* =====================================================
+   RESPONSIVE BREAKPOINTS
+   ===================================================== */
+@media (max-width: 1200px) {
+  .products-grid--5col { grid-template-columns: repeat(4, 1fr); }
+}
+
+@media (max-width: 900px) {
+  .products-grid--5col,
+  .products-grid--4col { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+
+  .mega-dropdown { display: none !important; }
+}
+
+@media (max-width: 480px) {
+  .products-grid--5col,
+  .products-grid--4col { grid-template-columns: 1fr 1fr; gap: 1rem; }
+}
