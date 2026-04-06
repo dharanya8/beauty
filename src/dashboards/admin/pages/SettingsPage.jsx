@@ -19,7 +19,7 @@ const sections = [
     icon: Shield, title: "Security",
     desc: "Account security settings",
     items: [
-      { label: "Two-factor authentication", desc: "Extra security for admin accounts", on: true },
+      { label: "Two-factor entication", desc: "Extra security for admin accounts", on: true },
       { label: "Login activity alerts", desc: "Get notified of new login attempts", on: true },
       { label: "Auto-session timeout", desc: "Auto-logout after 30 min inactivity", on: false },
     ],

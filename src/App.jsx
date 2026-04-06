@@ -14,6 +14,7 @@ import Products from "./pages/Products";
 import CategoryPage from "./pages/CategoryPage"; // Add this import
 import "./main.css";
 import CheckoutPage from "./components/CheckoutPage";
+import AdminDashboard from "./dashboards/AdminDashboard";
 
 export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -100,21 +101,22 @@ const [showOfferStrip, setShowOfferStrip] = useState(true);
 
   return (
     <ShopProvider value={{
-      cart,
-      wishlist,
-      handleAddToCart,
-      handleRemoveFromCart,
-      handleQtyChange,
-      handleToggleWishlist,
-      handleRemoveFromWishlist,
-      handleMoveToCart,
-      searchQuery,
-      setSearchQuery,
-      selectedCategory,
-      selectedSubcategory,
-      handleCategoryChange,
-      handleSubcategoryChange,
-    }}>
+  cart,
+  setCart,
+  wishlist,
+  handleAddToCart,
+  handleRemoveFromCart,
+  handleQtyChange,
+  handleToggleWishlist,
+  handleRemoveFromWishlist,
+  handleMoveToCart,
+  searchQuery,
+  setSearchQuery,
+  selectedCategory,
+  selectedSubcategory,
+  handleCategoryChange,
+  handleSubcategoryChange,
+}}>
       <BrowserRouter>
         <div className="app">
           <Navbar />
@@ -131,6 +133,7 @@ const [showOfferStrip, setShowOfferStrip] = useState(true);
               {/* <Route path="/orders" element={<Orders />} /> */}
               <Route path="*" element={<Navigate to="/" />} />
               <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/admin/*" element={<AdminDashboard />} />
             </Routes>
           </main>
           <Footer />

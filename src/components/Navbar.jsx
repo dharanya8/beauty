@@ -3,8 +3,8 @@ import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useShop } from "../contexts/ShopContext";
 import { CATEGORY_SUBCATEGORIES } from "../components/products";
-const CATEGORIES = [ "Categories", ];
 
+const CATEGORIES = [ "Categories", ];
 export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -277,6 +277,7 @@ export default function Navbar() {
                   <div className="profile-links">
                     <Link to="/account" onClick={() => setProfileOpen(false)}>My Account</Link>
                     <Link to="/orders" onClick={() => setProfileOpen(false)}>Order History</Link>
+                    <Link to="/admin" onClick={() => setProfileOpen(false)}>Admin Dashboard</Link>
                     <Link to="#" style={{ color: "#e53935" }}>Sign Out</Link>
                   </div>
                 </div>

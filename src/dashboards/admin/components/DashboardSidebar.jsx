@@ -2,18 +2,21 @@ import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Package, ShoppingCart, DollarSign, FileBarChart,
   UserCircle, Settings, HeadphonesIcon, ChevronLeft, ChevronRight, Store, X,
+  Layers, Users, Star,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const mainNav = [
   { title: "Dashboard", path: "/admin", icon: LayoutDashboard },
   { title: "Products", path: "/admin/products", icon: Package },
+  { title: "Categories", path: "/admin/categories", icon: Layers },
   { title: "Orders", path: "/admin/orders", icon: ShoppingCart },
+  { title: "Customers", path: "/admin/customers", icon: Users },
+  { title: "Reviews", path: "/admin/reviews", icon: Star },
 ];
 
 const analyticsNav = [
-  { title: "Finance", path: "/admin/finance", icon: DollarSign },
-  { title: "Sales Reports", path: "/admin/reports", icon: FileBarChart },
+  { title: "Reports", path: "/admin/reports", icon: FileBarChart },
 ];
 
 const systemNav = [
