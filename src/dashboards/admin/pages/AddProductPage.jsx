@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "react"; // updated
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,42 +6,10 @@ import { ArrowLeft, Upload, X, Plus } from "lucide-react";
 import { useLocalProducts } from "@/hooks/useLocalProducts";
 import { useToast } from "@/hooks/use-toast";
 
-const categoryOptions = ["Sarees", "Bridal", "Lehengas", "Indo-Western", "Jewellery"];
-
-const subcategoryOptions = {
-  Sarees:         ["Banarasi", "Kanjivaram", "Chiffon", "Silk", "Cotton"],
-  Bridal:         ["Wedding Lehenga", "Bridal Saree", "Reception Gown", "Engagement Outfit", "Bridal Dupatta"],
-  Lehengas:       ["Bridal Lehenga", "Party Wear", "Festive", "A-Line", "Flared"],
-  "Indo-Western": ["Gown", "Fusion Saree", "Crop Top Lehenga", "Dhoti Set", "Cape Dress"],
-  Jewellery:      ["Necklace Set", "Earrings", "Bangles", "Maang Tikka", "Anklet"],
-};
-
-const fabricOptions = {
-  Sarees:         ["Silk", "Cotton", "Georgette", "Chiffon", "Banarasi Silk"],
-  Bridal:         ["Velvet", "Silk", "Net", "Satin", "Organza"],
-  Lehengas:       ["Net", "Silk", "Velvet", "Georgette", "Art Silk"],
-  "Indo-Western": ["Crepe", "Georgette", "Satin", "Cotton Blend", "Lycra"],
-  Jewellery:      [],
-};
-
-const workOptions = {
-  Sarees:         ["Zari", "Embroidery", "Sequins", "Printed", "Hand Painted"],
-  Bridal:         ["Zardozi", "Stone Work", "Kundan", "Resham", "Gota Patti"],
-  Lehengas:       ["Mirror Work", "Thread Work", "Sequins", "Embroidery", "Zari"],
-  "Indo-Western": ["Embroidery", "Printed", "Sequins", "Lace", "Applique"],
-  Jewellery:      ["Kundan", "Meenakari", "Temple", "Polki", "Antique"],
-};
-
-const patternOptions = {
-  Sarees:         ["Woven", "Floral", "Paisley", "Geometric", "Traditional"],
-  Bridal:         ["Embellished", "Floral", "Traditional", "Paisley", "Abstract"],
-  Lehengas:       ["Floral", "Geometric", "Paisley", "Solid", "Abstract"],
-  "Indo-Western": ["Solid", "Printed", "Abstract", "Geometric", "Striped"],
-  Jewellery:      ["Traditional", "Contemporary", "Floral", "Geometric", "Temple"],
-};
-
-const colorOptions = ["Red", "Blue", "Green", "Yellow", "Pink", "Purple", "Orange", "Black", "White", "Gold", "Silver", "Maroon", "Navy", "Teal", "Peach", "Beige"];
-const sizeOptions   = ["Free Size", "XS", "S", "M", "L", "XL", "XXL", "Custom"];
+const categoryOptions = ["Skincare", "Haircare", "Makeup", "Fragrance", "Wellness"];
+const brandOptions = ["Luna Beauty", "Glow Ritual", "SilkAura", "Botaniq", "Velvet Bloom"];
+const usageOptions = ["Daily", "Night", "Weekly", "Travel Size"];
+const skinHairOptions = ["Dry", "Oily", "Combination", "Normal", "Sensitive", "All Hair Types", "Curly", "Straight"];
 
 const selectClass = "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
@@ -51,29 +19,25 @@ export default function AddProductPage() {
   const { toast } = useToast();
 
   const [form, setForm] = useState({
-    name: "", category: "Sarees", subCategory: "", price: "", mrp: "", stock: "",
-    description: "", fabric: "", color: "", work: "", pattern: "",
-    sizes: ["Free Size"], images: [], readyToShip: false, featured: false,
+    name: "",
+    category: "Skincare",
+    brand: "Luna Beauty",
+    price: "",
+    discount: "",
+    stock: "",
+    description: "",
+    ingredients: "",
+    usage: "Daily",
+    skinHairType: "Dry",
+    images: [],
   });
-  const [errors,     setErrors]     = useState({});
+  const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setForm((p) => ({ ...p, [name]: type === "checkbox" ? checked : value }));
-    if (errors[name]) setErrors((p) => ({ ...p, [name]: "" }));
-  };
-
-  const handleCategoryChange = (e) => {
-    handleChange(e);
-    setForm((p) => ({ ...p, subCategory: "", fabric: "", work: "", pattern: "" }));
-  };
-
-  const toggleSize = (size) => {
-    setForm((p) => ({
-      ...p,
-      sizes: p.sizes.includes(size) ? p.sizes.filter((s) => s !== size) : [...p.sizes, size],
-    }));
+    setForm((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+    if (errors[name]) setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   const handleImageUpload = (e) => {
@@ -81,8 +45,8 @@ export default function AddProductPage() {
     files.forEach((file) => {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setForm((p) => ({ ...p, images: [...p.images, reader.result] }));
-        if (errors.images) setErrors((p) => ({ ...p, images: "" }));
+        setForm((prev) => ({ ...prev, images: [...prev.images, reader.result] }));
+        if (errors.images) setErrors((prev) => ({ ...prev, images: "" }));
       };
       reader.readAsDataURL(file);
     });
@@ -90,21 +54,17 @@ export default function AddProductPage() {
   };
 
   const removeImage = (index) => {
-    setForm((p) => ({ ...p, images: p.images.filter((_, i) => i !== index) }));
+    setForm((prev) => ({ ...prev, images: prev.images.filter((_, idx) => idx !== index) }));
   };
 
   const validate = () => {
     const errs = {};
-    if (!form.name.trim())                               errs.name        = "Required";
-    if (!form.subCategory)                               errs.subCategory = "Required";
-    if (!form.price || Number(form.price) <= 0)          errs.price       = "Required";
-    if (!form.mrp   || Number(form.mrp)   <= 0)          errs.mrp         = "Required";
-    if (Number(form.price) > Number(form.mrp))           errs.price       = "Price must be ≤ MRP";
-    if (!form.stock && form.stock !== "0")               errs.stock       = "Required";
-    if (form.images.length === 0)                        errs.images      = "At least one image required";
-    if (!form.description.trim())                        errs.description = "Required";
-    if (form.category !== "Jewellery" && !form.fabric)   errs.fabric      = "Required";
-    if (!form.color)                                     errs.color       = "Required";
+    if (!form.name.trim()) errs.name = "Required";
+    if (!form.price || Number(form.price) <= 0) errs.price = "Required";
+    if (!form.stock && form.stock !== "0") errs.stock = "Required";
+    if (!form.description.trim()) errs.description = "Required";
+    if (!form.ingredients.trim()) errs.ingredients = "Required";
+    if (form.images.length === 0) errs.images = "Add at least one image";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -115,75 +75,46 @@ export default function AddProductPage() {
 
     setSubmitting(true);
 
-    const price    = Number(form.price);
-    const mrp      = Number(form.mrp);
-    const discount = mrp > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0;
+    const price = Number(form.price);
+    const discount = Number(form.discount) || 0;
+    const finalPrice = discount > 0 ? price - Math.round((price * discount) / 100) : price;
 
     const product = {
-      id:            `local-${Date.now()}`,
-      name:          form.name.trim(),
-      category:      form.category,
-      subCategory:   form.subCategory,
-      price,
-      originalPrice: mrp,
-      mrp,
-      stock:         Number(form.stock),
-      description:   form.description.trim(),
-      image:         form.images[0],
-      images:        form.images,
+      id: `beauty-${Date.now()}`,
+      name: form.name.trim(),
+      category: form.category,
+      brand: form.brand,
+      price: finalPrice,
       discount,
-      fabric:        form.fabric,
-      color:         form.color,
-      work:          form.work    || "None",
-      pattern:       form.pattern || "Solid",
-      sizes:         form.sizes,
-      readyToShip:   form.readyToShip,
-      featured:      form.featured,
-      isNew:         true,
-      isExclusive:   false,
-      tags:          [],
+      stock: Number(form.stock),
+      description: form.description.trim(),
+      ingredients: form.ingredients.trim(),
+      usage: form.usage,
+      skinHairType: form.skinHairType,
+      images: form.images,
+      thumbnail: form.images[0] || "",
     };
 
-    // addProduct is now async (compresses images before storing)
     const result = await addProduct(product);
-
     setSubmitting(false);
 
     if (result.ok) {
-      toast({ title: "✅ Product added!", description: `${product.name} has been added successfully.` });
+      toast({ title: "Product added", description: `${product.name} is live in the catalog.` });
       navigate("/admin/products");
       return;
     }
 
-    if (result.reason === "duplicate") {
-      toast({ title: "Duplicate product", description: "A product with this ID already exists.", variant: "destructive" });
-      return;
-    }
-
     if (result.reason === "quota") {
-      // Storage is full — offer to clear old products
-      const confirmClear = window.confirm(
-        `⚠️ Storage is full (${result.usedKB} KB used).\n\n` +
-        `This happens because product images are stored in the browser.\n\n` +
-        `Click OK to clear previously added products and try again, or Cancel to keep them.`
-      );
+      const confirmClear = window.confirm("Browser storage is full. Clear existing product data to continue?");
       if (confirmClear) {
         clearAllProducts();
-        toast({ title: "Storage cleared", description: "Previous products removed. Please add the product again." });
-      } else {
-        toast({
-          title: "Storage full",
-          description: "Try using smaller images (under 500KB each) or clear browser storage.",
-          variant: "destructive",
-        });
+        toast({ title: "Storage cleared", description: "Please add the product again." });
       }
       return;
     }
 
-    toast({ title: "Error", description: "Could not save product. Please try again.", variant: "destructive" });
+    toast({ title: "Save failed", description: "Unable to add product. Try again.", variant: "destructive" });
   };
-
-  const currentSubcategories = subcategoryOptions[form.category] || [];
 
   return (
     <div className="space-y-5 max-w-3xl">
@@ -317,47 +248,30 @@ export default function AddProductPage() {
           </div>
         </div>
 
-        {/* Images */}
-        <div className="border border-border rounded-lg p-5 space-y-4 bg-card">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-foreground">Product Images *</h3>
-            <p className="text-xs text-muted-foreground">Images are auto-compressed before saving</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {form.images.map((img, i) => (
-              <div key={i} className="relative w-24 h-28 rounded-md overflow-hidden border border-border bg-secondary group">
-                <img src={img} alt={`Preview ${i + 1}`} className="w-full h-full object-cover" />
-                <button type="button" onClick={() => removeImage(i)}
-                  className="absolute top-1 right-1 w-5 h-5 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <X className="w-3 h-3" />
+        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-900 mb-4">Images</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {form.images.map((image, index) => (
+              <div key={index} className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-slate-50">
+                <img src={image} alt={`Preview ${index + 1}`} className="h-48 w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => removeImage(index)}
+                  className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-rose-600 shadow-sm transition hover:bg-rose-50"
+                >
+                  <X className="h-4 w-4" />
                 </button>
               </div>
             ))}
-            <label className="w-24 h-28 rounded-md border-2 border-dashed border-border flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-secondary/50 transition-colors">
-              <Upload className="w-5 h-5 text-muted-foreground mb-1" />
-              <span className="text-[10px] text-muted-foreground">Add Image</span>
+            <label className="flex min-h-[190px] flex-col items-center justify-center gap-3 rounded-3xl border-dashed border-2 border-slate-300 bg-slate-50 p-4 text-center text-slate-500 transition hover:border-rose-300 hover:text-rose-600">
+              <Upload className="h-6 w-6" />
+              <span className="text-sm">Upload product images</span>
+              <span className="text-[11px] text-slate-400">Supports PNG, JPG, JPEG</span>
               <input type="file" accept="image/*" multiple onChange={handleImageUpload} className="hidden" />
             </label>
           </div>
-          {errors.images && <p className="text-xs text-destructive mt-1">{errors.images}</p>}
-        </div>
-
-        {/* Options */}
-        <div className="border border-border rounded-lg p-5 space-y-4 bg-card">
-          <h3 className="text-base font-semibold text-foreground">Options</h3>
-          <div className="flex flex-col sm:flex-row gap-6">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="readyToShip" checked={form.readyToShip} onChange={handleChange}
-                className="w-4 h-4 rounded border-input text-primary focus:ring-primary" />
-              <span className="text-sm text-foreground">Ready to Ship</span>
-            </label>
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" name="featured" checked={form.featured} onChange={handleChange}
-                className="w-4 h-4 rounded border-input text-primary focus:ring-primary" />
-              <span className="text-sm text-foreground">Featured Product</span>
-            </label>
-          </div>
-        </div>
+          {errors.images && <p className="text-xs text-rose-600">{errors.images}</p>}
+        </section>
 
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting
