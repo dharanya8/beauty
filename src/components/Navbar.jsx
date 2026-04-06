@@ -1,9 +1,9 @@
-
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { useShop } from "../contexts/ShopContext";
 import { CATEGORY_SUBCATEGORIES } from "../components/products";
-const CATEGORIES = [ "Categories", ];
+
+const CATEGORIES = ["Categories"];
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -24,10 +24,18 @@ export default function Navbar() {
   const [profileImage, setProfileImage] = useState(null);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [mobileExpanded, setMobileExpanded] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false); // Check if user is admin
 
   const fileInputRef = useRef(null);
   const profileRef = useRef(null);
   const navRef = useRef(null);
+
+  // Check if user is admin (you can modify this based on your auth logic)
+  useEffect(() => {
+    // Example: Check if user has admin role from localStorage or context
+    const userRole = localStorage.getItem('userRole');
+    setIsAdmin(userRole === 'admin');
+  }, []);
 
   // Handle search on Enter key
   const handleSearchSubmit = (e) => {
@@ -80,7 +88,6 @@ export default function Navbar() {
     const hasSubs = !!CATEGORY_SUBCATEGORIES[cat];
 
     if (!hasSubs) {
-      // For categories without subcategories (like Watches), navigate directly
       navigate(`/category/${cat.toLowerCase()}`);
       handleCategoryChange(cat);
       handleSubcategoryChange(null);
@@ -89,7 +96,6 @@ export default function Navbar() {
       return;
     }
 
-    // For categories with subcategories, just toggle dropdown
     setActiveDropdown((prev) => (prev === cat ? null : cat));
   };
 
@@ -103,7 +109,6 @@ export default function Navbar() {
 
   const handleSubcategoryClick = (cat, sub, e) => {
     e.preventDefault();
-    // Convert subcategory name to URL-friendly format (replace spaces with hyphens, lowercase)
     const subUrl = sub.toLowerCase().replace(/\s+/g, '-');
     navigate(`/category/${cat.toLowerCase()}/${subUrl}`);
     handleCategoryChange(cat);
@@ -116,13 +121,21 @@ export default function Navbar() {
   const handleSearch = (e) => {
     setSearchQuery(e.target.value);
   };
+
   const handleLogoClick = () => {
-  navigate("/");
-  handleCategoryChange("All");
-  handleSubcategoryChange(null);
-  setSearchQuery("");
-  setActiveDropdown(null); // 🔥 THIS LINE FIXES YOUR ISSUE
-};
+    navigate("/");
+    handleCategoryChange("All");
+    handleSubcategoryChange(null);
+    setSearchQuery("");
+    setActiveDropdown(null);
+  };
+
+  // Navigate to admin dashboard
+  const handleAdminDashboard = () => {
+    setProfileOpen(false);
+    navigate("/admin");
+  };
+
   return (
     <>
       {activeDropdown && (
@@ -132,10 +145,10 @@ export default function Navbar() {
       <nav className="navbar" ref={navRef}>
         <div className="navbar-inner">
           {/* Logo */}
-         <Link to="/" className="navbar-logo" onClick={handleLogoClick}>
-  <span>Beauty and Personalcare</span>
-  <span>Premium Beauty & Skincare</span>
-</Link>
+          <Link to="/" className="navbar-logo" onClick={handleLogoClick}>
+            <span>Beauty and Personalcare</span>
+            <span>Premium Beauty & Skincare</span>
+          </Link>
 
           {/* Desktop Categories */}
           <ul className="navbar-categories">
@@ -275,8 +288,17 @@ export default function Navbar() {
                   </div>
                   <div className="profile-divider" />
                   <div className="profile-links">
+                      {isAdmin && (
+                      <Link to="/admin" onClick={() => setProfileOpen(false)} className="admin-link">
+                        <i className="fas fa-chart-line"></i> Admin Dashboard
+                      </Link>
+                    )}
                     <Link to="/account" onClick={() => setProfileOpen(false)}>My Account</Link>
                     <Link to="/orders" onClick={() => setProfileOpen(false)}>Order History</Link>
+                    
+                    {/* Admin Dashboard Link - Only show if user is admin */}
+                  
+                    
                     <Link to="#" style={{ color: "#e53935" }}>Sign Out</Link>
                   </div>
                 </div>
@@ -319,13 +341,6 @@ export default function Navbar() {
             const hasSubs = !!CATEGORY_SUBCATEGORIES[cat];
             const isActive = selectedCategory === cat;
             const expanded = mobileExpanded === cat;
-
-            const handleLogoClick = () => {
-  navigate("/");
-  handleCategoryChange("All");
-  handleSubcategoryChange(null);
-  setSearchQuery("");
-};
 
             return (
               <div key={cat} className="mobile-cat-block">
